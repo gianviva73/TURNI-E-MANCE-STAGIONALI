@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Turni e Mance Stagionali — Digital Creator Lab</title>
+<style>
+  :root{
+    --bg:#0a0906; --bg2:#12100a; --card:#171410; --card2:#1e1a13;
+    --gold:#c9a227; --gold2:#e8c766; --gold-dim:#8a711f;
+    --text:#f3ead2; --muted:#b8ab8a; --faint:#8d8168;
+    --line:rgba(201,162,39,.28); --line-soft:rgba(201,162,39,.14);
+    --danger:#e07a5f; --ok:#9bc53d;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 420px at 50% -120px, rgba(201,162,39,.16), transparent 65%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 320px);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px; line-height:1.5;
+    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 16px}
+  h1,h2,h3{font-family:Georgia,"Playfair Display","Times New Roman",serif;font-weight:600;margin:0}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---------- Header ---------- */
+  header{padding:34px 0 8px;text-align:center}
+  .brand{letter-spacing:.34em;font-size:12px;color:var(--gold2);text-transform:uppercase}
+  .brand .rule{display:inline-block;vertical-align:middle;width:34px;height:1px;background:var(--gold-dim);margin:0 12px}
+  h1{
+    font-size:clamp(34px,7.5vw,56px);line-height:1.08;margin:14px 0 6px;
+    background:linear-gradient(180deg,#f6e27a,#c9a227 60%,#9a7b1e);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .subtitle{color:var(--muted);max-width:620px;margin:6px auto 0;font-size:16px}
+  .langrow{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .langrow label{color:var(--muted);font-size:14px}
+  select,input,textarea{
+    background:#100e09;color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:12px 14px;font-size:16px;min-height:48px;width:100%;
+    font-family:inherit;
+  }
+  select{appearance:none;-webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c9a227' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  input[type="date"],input[type="time"]{color-scheme:dark}
+  input:disabled,select:disabled{opacity:.45}
+  .langrow select{width:auto;min-width:190px}
+
+  /* ---------- Nav buttons ---------- */
+  nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:24px 0 6px}
+  .navbtn{
+    flex:1 1 140px;max-width:220px;text-align:center;text-decoration:none;
+    border:1px solid var(--line);border-radius:999px;padding:13px 10px;
+    color:var(--gold2);font-weight:600;font-size:15px;background:rgba(201,162,39,.06);
+    min-height:48px;display:flex;align-items:center;justify-content:center;
+  }
+  .navbtn:active{background:rgba(201,162,39,.18)}
+
+  /* ---------- Cards & sections ---------- */
+  section{margin-top:26px;scroll-margin-top:16px}
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:22px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .card h2{font-size:clamp(22px,4.5vw,28px);color:var(--gold2);margin-bottom:4px}
+  .card .hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:13px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;font-weight:600}
+  textarea{min-height:64px;resize:vertical}
+
+  .btn{
+    appearance:none;border:1px solid var(--line);border-radius:14px;cursor:pointer;
+    background:rgba(201,162,39,.08);color:var(--gold2);
+    font-size:16px;font-weight:700;padding:14px 18px;min-height:52px;
+    font-family:inherit;width:100%;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#e8c766,#c9a227);color:#1a1405;border-color:#e8c766}
+  .btn.danger{color:var(--danger);border-color:rgba(224,122,95,.45);background:rgba(224,122,95,.07)}
+  .btn.ghost{background:transparent;color:var(--muted)}
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .btnrow .btn{flex:1 1 200px;width:auto}
+  .presets{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .preset{
+    flex:1 1 130px;border:1px dashed var(--line);background:transparent;color:var(--muted);
+    border-radius:12px;padding:11px 8px;font-size:14px;font-weight:600;cursor:pointer;min-height:46px;font-family:inherit;
+  }
+  .preset:active{color:var(--gold2);border-color:var(--gold)}
+  .calcbox{
+    margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+    background:rgba(201,162,39,.06);
+  }
+  .calcbox .lab{color:var(--muted);font-size:14px}
+  .calcbox .val{font-size:24px;font-weight:800;color:var(--gold2)}
+  .calcbox .note{width:100%;color:var(--faint);font-size:13px}
+  .err{color:var(--danger);font-size:14px;margin-top:12px;min-height:20px}
+
+  /* ---------- Totals ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .stat{
+    border:1px solid var(--line-soft);border-radius:14px;padding:16px 12px;text-align:center;
+    background:rgba(0,0,0,.25);min-width:0;
+  }
+  .stat .v{font-size:clamp(20px,4.6vw,28px);font-weight:800;color:var(--text);white-space:nowrap}
+  .stat .k{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .big-total{
+    margin-top:14px;border:1px solid var(--gold);border-radius:16px;padding:20px 18px;text-align:center;
+    background:radial-gradient(420px 160px at 50% 0%,rgba(201,162,39,.22),rgba(201,162,39,.05));
+  }
+  .big-total .k{letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--gold2)}
+  .big-total .v{font-family:Georgia,serif;font-size:clamp(36px,9vw,54px);font-weight:700;color:var(--gold2);line-height:1.15}
+  .big-total .formula{color:var(--muted);font-size:14px}
+  .benefits{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .badge{
+    flex:1 1 200px;border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;
+    display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(0,0,0,.25);
+  }
+  .badge .bk{color:var(--muted);font-size:14px}
+  .badge .bv{font-weight:700;color:var(--gold2);text-align:right}
+
+  .rows{margin-top:6px}
+  .row{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    padding:11px 2px;border-bottom:1px solid var(--line-soft);
+  }
+  .row:last-child{border-bottom:none}
+  .row .rk{color:var(--muted)}
+  .row .rv{font-weight:700;text-align:right;white-space:nowrap}
+  .row.total .rk{color:var(--gold2);font-weight:700}
+  .row.total .rv{color:var(--gold2);font-size:19px}
+
+  /* ---------- Chart ---------- */
+  .chart{margin-top:18px}
+  .chart h3{font-size:17px;color:var(--gold2);margin-bottom:12px}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:130px}
+  .barcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+  .bar{width:min(46px,80%);border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#e8c766,#8a711f);min-height:3px}
+  .barval{font-size:12px;color:var(--muted);white-space:nowrap}
+  .barlab{font-size:12px;color:var(--faint);text-transform:capitalize;white-space:nowrap}
+
+  /* ---------- Shift list ---------- */
+  .listhead{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+  .listhead .field{flex:1 1 200px}
+  .shift{
+    border:1px solid var(--line-soft);border-radius:14px;padding:16px;margin-bottom:12px;
+    background:rgba(0,0,0,.25);
+  }
+  .shift .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+  .shift .date{font-family:Georgia,serif;font-size:18px;color:var(--text);text-transform:capitalize}
+  .shift .tips{font-size:20px;font-weight:800;color:var(--gold2);white-space:nowrap}
+  .shift .meta{color:var(--muted);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+  .shift .notes{color:var(--faint);font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+  .tag{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:2px;
+  }
+  .tag.rest{color:var(--muted);border-color:rgba(184,171,138,.4)}
+  .shift .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .shift .actions .btn{flex:1 1 140px;width:auto;min-height:48px;padding:11px 14px;font-size:15px}
+  .empty{text-align:center;color:var(--muted);padding:26px 10px}
+  .empty .big{font-family:Georgia,serif;font-size:20px;color:var(--gold2);margin-bottom:6px}
+
+  /* ---------- Guide ---------- */
+  ol.guide{margin:6px 0 0;padding-left:24px;color:var(--text)}
+  ol.guide li{margin-bottom:12px;padding-left:4px}
+  ol.guide li::marker{color:var(--gold);font-weight:800}
+  ol.guide b{color:var(--gold2)}
+
+  /* ---------- Social / footer ---------- */
+  .social{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .social a{
+    flex:1 1 150px;text-align:center;text-decoration:none;border:1px solid var(--line);
+    border-radius:14px;padding:14px 10px;color:var(--gold2);font-weight:700;font-size:15px;
+    background:rgba(201,162,39,.06);min-height:52px;display:flex;align-items:center;justify-content:center;
+  }
+  footer{text-align:center;color:var(--faint);font-size:13px;padding:30px 16px 10px}
+
+  /* ---------- Bottom bar ---------- */
+  .bottombar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:rgba(10,9,6,.94);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);
+    padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .bottombar .inner{max-width:980px;margin:0 auto;display:flex;gap:12px}
+  .bottombar .btn{flex:1;width:auto}
+
+  /* ---------- Modal & toast ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:60;
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .overlay.open{display:flex}
+  .modal{
+    background:var(--card2);border:1px solid var(--gold);border-radius:18px;
+    padding:24px 20px;max-width:440px;width:100%;
+  }
+  .modal h3{font-size:22px;color:var(--gold2);margin-bottom:8px}
+  .modal p{color:var(--muted);margin:0}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);z-index:70;
+    bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:#241d0e;border:1px solid var(--gold);color:var(--gold2);
+    padding:13px 20px;border-radius:999px;font-weight:700;font-size:15px;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+    max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:640px){
+    .grid,.grid3{grid-template-columns:1fr 1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .field.full{grid-column:1/-1}
+    .card{padding:20px 14px}
+  }
+  @media (max-width:400px){
+    .grid,.grid3{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}
+    .navbtn{flex-basis:calc(50% - 6px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .toast{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header id="top">
+    <div class="brand"><span class="rule"></span>Digital Creator Lab<span class="rule"></span></div>
+    <h1 data-i18n="title">Turni e Mance Stagionali</h1>
+    <p class="subtitle" data-i18n="subtitle">Il registro del bartender stagionale: turni, ore, mance, stipendio, vitto e alloggio. A fine stagione sai esattamente quanto hai guadagnato.</p>
+    <div class="langrow">
+      <label for="langSelect" data-i18n="language">Lingua / Language</label>
+      <select id="langSelect" aria-label="Language">
+        <option value="it">Italiano</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+    <nav>
+      <a class="navbtn" href="#nuovo" data-i18n="navNew">Nuovo turno</a>
+      <a class="navbtn" href="#riepilogo" data-i18n="navSummary">Riepilogo</a>
+      <a class="navbtn" href="#elenco" data-i18n="navList">Elenco turni</a>
+      <a class="navbtn" href="#guida" data-i18n="navGuide">Guida</a>
+    </nav>
+  </header>
+
+  <!-- ===== Season setup ===== -->
+  <section id="stagione">
+    <div class="card">
+      <h2 data-i18n="setupTitle">La tua stagione</h2>
+      <p class="hint" data-i18n="setupHint">Imposta stipendio, vitto e alloggio una volta sola: i totali si aggiornano da soli a ogni turno.</p>
+      <div class="grid">
+        <div class="field">
+          <label for="seasonName" data-i18n="seasonName">Nome stagione</label>
+          <input id="seasonName" type="text" autocomplete="off" data-i18n-ph="seasonNamePh" placeholder="Es. Estate 2027 — Sardegna" />
+        </div>
+        <div class="field">
+          <label for="mainVenue" data-i18n="mainVenue">Locale principale</label>
+          <input id="mainVenue" type="text" autocomplete="off" data-i18n-ph="mainVenuePh" placeholder="Es. Hotel / Bar dove lavori" />
+        </div>
+        <div class="field">
+          <label for="monthlySalary" data-i18n="monthlySalary">Stipendio mensile netto (€)</label>
+          <input id="monthlySalary" type="number" inputmode="decimal" min="0" step="10" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="foodIncluded" data-i18n="food">Vitto incluso?</label>
+          <select id="foodIncluded">
+            <option value="yes" data-i18n="yes">Sì, incluso</option>
+            <option value="partial" data-i18n="partial">Parziale</option>
+            <option value="no" data-i18n="no">No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="foodValue" data-i18n="foodValue">Valore vitto al mese (€)</label>
+          <input id="foodValue" type="number" inputmode="decimal" min="0" step="10" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="lodgingIncluded" data-i18n="lodging">Alloggio incluso?</label>
+          <select id="lodgingIncluded">
+            <option value="yes" data-i18n="yes">Sì, incluso</option>
+            <option value="partial" data-i18n="partial">Parziale</option>
+            <option value="no" data-i18n="no">No</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lodgingValue" data-i18n="lodgingValue">Valore alloggio al mese (€)</label>
+          <input id="lodgingValue" type="number" inputmode="decimal" min="0" step="10" placeholder="0" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Add / edit shift ===== -->
+  <section id="nuovo">
+    <div class="card">
+      <h2 id="formTitle" data-i18n="addTitle">Aggiungi turno</h2>
+      <p class="hint" data-i18n="addHint">Compila data, orari e mance: le ore si calcolano da sole, anche se finisci dopo mezzanotte.</p>
+      <div class="grid">
+        <div class="field">
+          <label for="fDate" data-i18n="date">Data</label>
+          <input id="fDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="fType" data-i18n="type">Tipo di giornata</label>
+          <select id="fType">
+            <option value="work" data-i18n="work">Turno di lavoro</option>
+            <option value="rest" data-i18n="rest">Giorno di riposo</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="fVenue" data-i18n="venue">Locale</label>
+          <input id="fVenue" type="text" autocomplete="off" data-i18n-ph="venuePh" placeholder="Dove hai lavorato" />
+        </div>
+        <div class="field">
+          <label for="fStart" data-i18n="start">Inizio turno</label>
+          <input id="fStart" type="time" value="17:00" />
+        </div>
+        <div class="field">
+          <label for="fEnd" data-i18n="end">Fine turno</label>
+          <input id="fEnd" type="time" value="01:00" />
+        </div>
+        <div class="field">
+          <label for="fBreak" data-i18n="breakMin">Pausa (minuti)</label>
+          <input id="fBreak" type="number" inputmode="numeric" min="0" step="5" value="30" />
+        </div>
+        <div class="field">
+          <label for="fTips" data-i18n="tips">Mance del turno (€)</label>
+          <input id="fTips" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" />
+        </div>
+        <div class="field full">
+          <label data-i18n="presets">Orari rapidi</label>
+          <div class="presets">
+            <button type="button" class="preset" data-preset="11:00|15:00|0">11:00 – 15:00</button>
+            <button type="button" class="preset" data-preset="17:00|01:00|30">17:00 – 01:00</button>
+            <button type="button" class="preset" data-preset="18:00|02:00|30">18:00 – 02:00</button>
+          </div>
+        </div>
+        <div class="field full">
+          <label for="fNotes" data-i18n="notes">Note</label>
+          <textarea id="fNotes" data-i18n-ph="notesPh" placeholder="Es. Serata piena, evento privato, collega in malattia…"></textarea>
+        </div>
+      </div>
+
+      <div class="calcbox">
+        <span class="lab" data-i18n="hoursCalc">Ore calcolate</span>
+        <span class="val num" id="calcHours">0 h</span>
+        <span class="note" id="calcNote"></span>
+      </div>
+      <p class="err" id="formError" role="alert"></p>
+
+      <div class="btnrow">
+        <button type="button" class="btn primary" id="saveShiftBtn" data-i18n="saveShift">Salva turno</button>
+        <button type="button" class="btn ghost" id="cancelEditBtn" data-i18n="cancelEdit" hidden>Annulla modifica</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Summary ===== -->
+  <section id="riepilogo">
+    <div class="card">
+      <h2 data-i18n="summaryTitle">Riepilogo stagione</h2>
+      <p class="hint" id="summaryHint"></p>
+
+      <div class="stats">
+        <div class="stat"><div class="v num" id="stHours">0 h</div><div class="k" data-i18n="stHours">Ore lavorate</div></div>
+        <div class="stat"><div class="v num" id="stTips">€ 0</div><div class="k" data-i18n="stTips">Mance totali</div></div>
+        <div class="stat"><div class="v num" id="stAvgTips">€ 0</div><div class="k" data-i18n="stAvgTips">Media mance / turno</div></div>
+        <div class="stat"><div class="v num" id="stShifts">0</div><div class="k" data-i18n="stShifts">Turni lavorati</div></div>
+        <div class="stat"><div class="v num" id="stRest">0</div><div class="k" data-i18n="stRest">Giorni di riposo</div></div>
+        <div class="stat"><div class="v num" id="stMonths">0</div><div class="k" data-i18n="stMonths">Mesi conteggiati</div></div>
+        <div class="stat"><div class="v num" id="stSalary">€ 0</div><div class="k" data-i18n="stSalary">Stipendio mensile</div></div>
+        <div class="stat"><div class="v num" id="stTipsHour">€ 0</div><div class="k" data-i18n="stTipsHour">Mance / ora</div></div>
+      </div>
+
+      <div class="benefits">
+        <div class="badge"><span class="bk" data-i18n="food">Vitto incluso?</span><span class="bv" id="badgeFood">—</span></div>
+        <div class="badge"><span class="bk" data-i18n="lodging">Alloggio incluso?</span><span class="bv" id="badgeLodging">—</span></div>
+      </div>
+
+      <div class="big-total">
+        <div class="k" data-i18n="seasonTotal">Totale stimato stagione</div>
+        <div class="v num" id="seasonTotalVal">€ 0</div>
+        <div class="formula" id="seasonFormula"></div>
+      </div>
+
+      <div class="chart" id="chartBox" hidden>
+        <h3 data-i18n="chartTitle">Mance mese per mese</h3>
+        <div class="bars" id="bars"></div>
+      </div>
+
+      <div style="margin-top:24px">
+        <div class="field">
+          <label for="monthSelect" data-i18n="monthDetail">Dettaglio del mese</label>
+          <select id="monthSelect"></select>
+        </div>
+        <div class="rows" id="monthRows"></div>
+      </div>
+
+      <div class="btnrow">
+        <button type="button" class="btn" id="copySummaryBtn" data-i18n="copySummary">Copia riepilogo</button>
+        <button type="button" class="btn" id="exportCsvBtn" data-i18n="exportCsv">Esporta CSV</button>
+      </div>
+      <div class="btnrow" style="margin-top:12px">
+        <button type="button" class="btn" id="exportJsonBtn" data-i18n="exportJson">Backup JSON</button>
+        <button type="button" class="btn" id="importJsonBtn" data-i18n="importJson">Importa JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Shift list ===== -->
+  <section id="elenco">
+    <div class="card">
+      <h2 data-i18n="listTitle">Elenco turni</h2>
+      <p class="hint" data-i18n="listHint">Tocca Modifica per correggere un turno, Elimina per toglierlo. I totali si aggiornano subito.</p>
+      <div class="listhead">
+        <div class="field">
+          <label for="filterSelect" data-i18n="filterMonth">Mostra</label>
+          <select id="filterSelect"></select>
+        </div>
+      </div>
+      <div id="shiftList"></div>
+    </div>
+  </section>
+
+  <!-- ===== Guide ===== -->
+  <section id="guida">
+    <div class="card">
+      <h2 data-i18n="guideTitle">Guida utente</h2>
+      <p class="hint" data-i18n="guideHint">Cinque minuti per impostarla, dieci secondi a fine turno per segnarla.</p>
+      <ol class="guide" id="guideList"></ol>
+    </div>
+  </section>
+
+  <!-- ===== Social ===== -->
+  <section id="social">
+    <div class="card">
+      <h2 data-i18n="socialTitle">Digital Creator Lab</h2>
+      <p class="hint" data-i18n="socialHint">App gratuite, cocktail scenografici e regali digitali per i follower. Seguici e dicci quale app vuoi la prossima volta.</p>
+      <div class="social">
+        <a href="https://facebook.com/DigitalCreatorLabIT" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://facebook.com/groups/1131305736612067/" target="_blank" rel="noopener" data-i18n="socialGroup">Gruppo Facebook</a>
+        <a href="https://www.tiktok.com/@digital_creatorlab" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://www.instagram.com/digitalcreatorlabita" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.youtube.com/@digitalcreatorlabIT" target="_blank" rel="noopener">YouTube</a>
+      </div>
+    </div>
+  </section>
+
+  <footer data-i18n="footer">Turni e Mance Stagionali · App gratuita Digital Creator Lab · I tuoi dati restano sul tuo telefono: fai un Backup JSON ogni tanto per non perderli.</footer>
+</div>
+
+<!-- ===== Bottom bar ===== -->
+<div class="bottombar">
+  <div class="inner">
+    <button type="button" class="btn primary" id="homeBtn" data-i18n="home">Home</button>
+    <button type="button" class="btn danger" id="resetBtn" data-i18n="reset">Reset</button>
+  </div>
+</div>
+
+<!-- ===== Confirm modal ===== -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <div class="btnrow">
+      <button type="button" class="btn ghost" id="modalCancel" data-i18n="cancel">Annulla</button>
+      <button type="button" class="btn danger" id="modalConfirm" data-i18n="confirm">Conferma</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "dcl_turni_mance_stagionali_v1";
+
+  var I18N = {
+    it: {
+      title:"Turni e Mance Stagionali",
+      subtitle:"Il registro del bartender stagionale: turni, ore, mance, stipendio, vitto e alloggio. A fine stagione sai esattamente quanto hai guadagnato.",
+      language:"Lingua / Language",
+      navNew:"Nuovo turno", navSummary:"Riepilogo", navList:"Elenco turni", navGuide:"Guida",
+      setupTitle:"La tua stagione",
+      setupHint:"Imposta stipendio, vitto e alloggio una volta sola: i totali si aggiornano da soli a ogni turno.",
+      seasonName:"Nome stagione", seasonNamePh:"Es. Estate 2027 — Sardegna",
+      mainVenue:"Locale principale", mainVenuePh:"Es. Hotel / Bar dove lavori",
+      monthlySalary:"Stipendio mensile netto (€)",
+      food:"Vitto", lodging:"Alloggio",
+      foodQ:"Vitto incluso?", lodgingQ:"Alloggio incluso?",
+      yes:"Sì, incluso", partial:"Parziale", no:"No",
+      foodValue:"Valore vitto al mese (€)", lodgingValue:"Valore alloggio al mese (€)",
+      addTitle:"Aggiungi turno", editTitle:"Modifica turno",
+      addHint:"Compila data, orari e mance: le ore si calcolano da sole, anche se finisci dopo mezzanotte.",
+      date:"Data", type:"Tipo di giornata", work:"Turno di lavoro", rest:"Giorno di riposo",
+      venue:"Locale", venuePh:"Dove hai lavorato",
+      start:"Inizio turno", end:"Fine turno", breakMin:"Pausa (minuti)",
+      tips:"Mance del turno (€)", presets:"Orari rapidi",
+      notes:"Note", notesPh:"Es. Serata piena, evento privato, collega in malattia…",
+      hoursCalc:"Ore calcolate",
+      afterMidnight:"Il turno finisce dopo mezzanotte: le ore sono calcolate sul giorno successivo.",
+      restDayNote:"Giorno di riposo: nessuna ora, nessuna mancia.",
+      saveShift:"Salva turno", saveEdit:"Salva modifica", cancelEdit:"Annulla modifica",
+      errDate:"Scegli la data del turno.",
+      errTimes:"Inserisci orario di inizio e fine turno.",
+      errBreak:"La pausa è più lunga del turno: controlla i minuti.",
+      summaryTitle:"Riepilogo stagione",
+      stHours:"Ore lavorate", stTips:"Mance totali", stAvgTips:"Media mance / turno",
+      stShifts:"Turni lavorati", stRest:"Giorni di riposo", stMonths:"Mesi conteggiati",
+      stSalary:"Stipendio mensile", stTipsHour:"Mance / ora",
+      seasonTotal:"Totale stimato stagione",
+      formula:"{months} mesi × stipendio {salary} + mance {tips} + vitto/alloggio {benefits}",
+      monthDetail:"Dettaglio del mese",
+      mHours:"Ore del mese", mTips:"Mance del mese", mAvg:"Media mance / turno",
+      mShifts:"Turni lavorati", mRest:"Giorni di riposo",
+      mSalary:"Stipendio del mese", mBenefits:"Vitto e alloggio (valore)",
+      mTotal:"Totale stimato del mese",
+      chartTitle:"Mance mese per mese",
+      copySummary:"Copia riepilogo", exportCsv:"Esporta CSV",
+      exportJson:"Backup JSON", importJson:"Importa JSON",
+      listTitle:"Elenco turni",
+      listHint:"Tocca Modifica per correggere un turno, Elimina per toglierlo. I totali si aggiornano subito.",
+      filterMonth:"Mostra", allMonths:"Tutti i mesi",
+      edit:"Modifica", del:"Elimina",
+      emptyTitle:"Nessun turno ancora",
+      emptyText:"Aggiungi il primo turno qui sopra: da quel momento ore, mance e totale stagione si calcolano da soli.",
+      emptyMonth:"Nessun turno in questo mese.",
+      guideTitle:"Guida utente",
+      guideHint:"Cinque minuti per impostarla, dieci secondi a fine turno per segnarla.",
+      guide:[
+        "<b>Imposta la stagione.</b> In alto scrivi nome stagione, locale, stipendio mensile netto e se vitto e alloggio sono inclusi. Se vuoi, aggiungi il loro valore mensile: entrerà nel totale stimato.",
+        "<b>Segna ogni turno.</b> Data, locale, inizio, fine, pausa e mance. Se finisci dopo mezzanotte scrivi l'orario vero (es. 01:00): le ore si calcolano da sole. Gli orari rapidi riempiono i campi con un tocco.",
+        "<b>Segna anche i riposi.</b> Scegli «Giorno di riposo» come tipo di giornata: a fine stagione vedrai quanti riposi hai davvero fatto.",
+        "<b>Controlla i totali.</b> Nel Riepilogo trovi ore, mance, media mance per turno e totale stimato della stagione. Con «Dettaglio del mese» guardi un mese alla volta.",
+        "<b>Salva i tuoi dati.</b> Tutto resta sul tuo telefono. Ogni tanto tocca «Backup JSON» e conserva il file: con «Importa JSON» lo ricarichi quando vuoi, anche su un altro telefono. «Esporta CSV» serve per Excel o Google Fogli.",
+        "<b>Reset.</b> Il pulsante Reset in basso cancella turni e impostazioni per iniziare una nuova stagione. Ti chiede conferma prima di cancellare."
+      ],
+      socialTitle:"Digital Creator Lab",
+      socialHint:"App gratuite, cocktail scenografici e regali digitali per i follower. Seguici e dicci quale app vuoi la prossima volta.",
+      socialGroup:"Gruppo Facebook",
+      footer:"Turni e Mance Stagionali · App gratuita Digital Creator Lab · I tuoi dati restano sul tuo telefono: fai un Backup JSON ogni tanto per non perderli.",
+      home:"Home", reset:"Reset", cancel:"Annulla", confirm:"Conferma",
+      resetTitle:"Cancellare tutto?",
+      resetText:"Turni, mance e impostazioni della stagione verranno cancellati da questo telefono. Se vuoi conservarli, fai prima un Backup JSON.",
+      deleteTitle:"Eliminare questo turno?",
+      deleteText:"Il turno verrà tolto dall'elenco e dai totali.",
+      importTitle:"Importare il backup?",
+      importText:"I dati del file sostituiranno turni e impostazioni attuali su questo telefono.",
+      toastSaved:"Turno salvato", toastEdited:"Modifica salvata", toastDeleted:"Turno eliminato",
+      toastReset:"Tutto cancellato: nuova stagione", toastImported:"Backup importato",
+      toastImportErr:"File non valido: scegli un Backup JSON di questa app.",
+      toastCopied:"Riepilogo copiato", toastCopyErr:"Copia non riuscita su questo telefono.",
+      toastCsv:"CSV scaricato", toastJson:"Backup JSON scaricato",
+      included:"Incluso", partialShort:"Parziale", notIncluded:"Non incluso",
+      perMonth:"/mese",
+      breakShort:"pausa", minShort:"min", hoursShort:"h",
+      summaryEmpty:"Aggiungi il primo turno per vedere ore, mance e totale stagione.",
+      summarySeason:"Stagione: {name}",
+      copyTitle:"Turni e Mance Stagionali — Riepilogo",
+      csvHeaders:["Data","Tipo","Locale","Inizio","Fine","Pausa (min)","Ore","Mance (€)","Note"],
+      csvWork:"Lavoro", csvRest:"Riposo"
+    },
+    en: {
+      title:"Seasonal Shifts & Tips",
+      subtitle:"The seasonal bartender's logbook: shifts, hours, tips, salary, meals and lodging. At the end of the season you know exactly what you earned.",
+      language:"Lingua / Language",
+      navNew:"New shift", navSummary:"Summary", navList:"Shift list", navGuide:"Guide",
+      setupTitle:"Your season",
+      setupHint:"Set salary, meals and lodging once: totals update themselves with every shift.",
+      seasonName:"Season name", seasonNamePh:"E.g. Summer 2027 — Sardinia",
+      mainVenue:"Main venue", mainVenuePh:"E.g. Hotel / Bar where you work",
+      monthlySalary:"Net monthly salary (€)",
+      food:"Meals", lodging:"Lodging",
+      foodQ:"Meals included?", lodgingQ:"Lodging included?",
+      yes:"Yes, included", partial:"Partial", no:"No",
+      foodValue:"Meals value per month (€)", lodgingValue:"Lodging value per month (€)",
+      addTitle:"Add shift", editTitle:"Edit shift",
+      addHint:"Fill in date, times and tips: hours are calculated for you, even if you finish after midnight.",
+      date:"Date", type:"Day type", work:"Work shift", rest:"Day off",
+      venue:"Venue", venuePh:"Where you worked",
+      start:"Shift start", end:"Shift end", breakMin:"Break (minutes)",
+      tips:"Tips for this shift (€)", presets:"Quick times",
+      notes:"Notes", notesPh:"E.g. Packed night, private event, colleague off sick…",
+      hoursCalc:"Calculated hours",
+      afterMidnight:"The shift ends after midnight: hours are counted into the next day.",
+      restDayNote:"Day off: no hours, no tips.",
+      saveShift:"Save shift", saveEdit:"Save changes", cancelEdit:"Cancel edit",
+      errDate:"Choose the shift date.",
+      errTimes:"Enter the shift start and end times.",
+      errBreak:"The break is longer than the shift: check the minutes.",
+      summaryTitle:"Season summary",
+      stHours:"Hours worked", stTips:"Total tips", stAvgTips:"Average tips / shift",
+      stShifts:"Shifts worked", stRest:"Days off", stMonths:"Months counted",
+      stSalary:"Monthly salary", stTipsHour:"Tips / hour",
+      seasonTotal:"Estimated season total",
+      formula:"{months} months × salary {salary} + tips {tips} + meals/lodging {benefits}",
+      monthDetail:"Month detail",
+      mHours:"Hours this month", mTips:"Tips this month", mAvg:"Average tips / shift",
+      mShifts:"Shifts worked", mRest:"Days off",
+      mSalary:"Salary this month", mBenefits:"Meals & lodging (value)",
+      mTotal:"Estimated month total",
+      chartTitle:"Tips month by month",
+      copySummary:"Copy summary", exportCsv:"Export CSV",
+      exportJson:"JSON backup", importJson:"Import JSON",
+      listTitle:"Shift list",
+      listHint:"Tap Edit to fix a shift, Delete to remove it. Totals update right away.",
+      filterMonth:"Show", allMonths:"All months",
+      edit:"Edit", del:"Delete",
+      emptyTitle:"No shifts yet",
+      emptyText:"Add your first shift above: from then on hours, tips and the season total calculate themselves.",
+      emptyMonth:"No shifts in this month.",
+      guideTitle:"User guide",
+      guideHint:"Five minutes to set it up, ten seconds at the end of a shift to log it.",
+      guide:[
+        "<b>Set up your season.</b> At the top, enter the season name, venue, net monthly salary and whether meals and lodging are included. Add their monthly value if you like: it counts toward the estimated total.",
+        "<b>Log every shift.</b> Date, venue, start, end, break and tips. If you finish after midnight, enter the real time (e.g. 01:00): hours are calculated for you. Quick times fill the fields with one tap.",
+        "<b>Log days off too.</b> Choose “Day off” as the day type: at the end of the season you will see how many rest days you really had.",
+        "<b>Check your totals.</b> The Summary shows hours, tips, average tips per shift and the estimated season total. Use “Month detail” to look at one month at a time.",
+        "<b>Keep your data safe.</b> Everything stays on your phone. Every now and then tap “JSON backup” and keep the file: “Import JSON” loads it back whenever you want, even on another phone. “Export CSV” is for Excel or Google Sheets.",
+        "<b>Reset.</b> The Reset button at the bottom clears shifts and settings to start a new season. It asks for confirmation before deleting."
+      ],
+      socialTitle:"Digital Creator Lab",
+      socialHint:"Free apps, showpiece cocktails and digital gifts for followers. Follow us and tell us which app you want next.",
+      socialGroup:"Facebook Group",
+      footer:"Seasonal Shifts & Tips · Free Digital Creator Lab app · Your data stays on your phone: make a JSON backup now and then so you never lose it.",
+      home:"Home", reset:"Reset", cancel:"Cancel", confirm:"Confirm",
+      resetTitle:"Delete everything?",
+      resetText:"Shifts, tips and season settings will be deleted from this phone. To keep them, make a JSON backup first.",
+      deleteTitle:"Delete this shift?",
+      deleteText:"The shift will be removed from the list and from the totals.",
+      importTitle:"Import this backup?",
+      importText:"The file data will replace the shifts and settings currently on this phone.",
+      toastSaved:"Shift saved", toastEdited:"Changes saved", toastDeleted:"Shift deleted",
+      toastReset:"All cleared: new season", toastImported:"Backup imported",
+      toastImportErr:"Invalid file: choose a JSON backup from this app.",
+      toastCopied:"Summary copied", toastCopyErr:"Copy failed on this phone.",
+      toastCsv:"CSV downloaded", toastJson:"JSON backup downloaded",
+      included:"Included", partialShort:"Partial", notIncluded:"Not included",
+      perMonth:"/month",
+      breakShort:"break", minShort:"min", hoursShort:"h",
+      summaryEmpty:"Add your first shift to see hours, tips and the season total.",
+      summarySeason:"Season: {name}",
+      copyTitle:"Seasonal Shifts & Tips — Summary",
+      csvHeaders:["Date","Type","Venue","Start","End","Break (min)","Hours","Tips (€)","Notes"],
+      csvWork:"Work", csvRest:"Day off"
+    }
+  };
+
+  function defaultSettings(){
+    return { seasonName:"", mainVenue:"", monthlySalary:0,
+      foodIncluded:"yes", foodValue:0, lodgingIncluded:"yes", lodgingValue:0 };
+  }
+  var state = { lang:"it", settings:defaultSettings(), shifts:[] };
+  var editingId = null;
+  var pendingImport = null;
+  var confirmAction = null;
+
+  function $(id){ return document.getElementById(id); }
+  function t(key){ return (I18N[state.lang] && I18N[state.lang][key]) || I18N.it[key] || key; }
+  function locale(){ return state.lang === "en" ? "en-GB" : "it-IT"; }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function num(v){ var n = parseFloat(String(v).replace(",", ".")); return isFinite(n) && n > 0 ? n : 0; }
+  function fmtMoney(v){
+    return new Intl.NumberFormat(locale(), {style:"currency", currency:"EUR",
+      minimumFractionDigits: (Math.round(v*100)%100===0?0:2), maximumFractionDigits:2}).format(v||0);
+  }
+  function fmtHours(minutes){
+    var h = Math.floor(minutes/60), m = Math.round(minutes%60);
+    if (m === 60){ h++; m = 0; }
+    if (m === 0) return h + " " + t("hoursShort");
+    return h + " " + t("hoursShort") + " " + m + " " + t("minShort");
+  }
+  function todayISO(){
+    var d = new Date();
+    var mm = String(d.getMonth()+1).padStart(2,"0"), dd = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear() + "-" + mm + "-" + dd;
+  }
+  function monthKey(dateISO){ return String(dateISO||"").slice(0,7); }
+  function monthLabel(key){
+    if (!key) return "—";
+    var parts = key.split("-");
+    var d = new Date(parseInt(parts[0],10), parseInt(parts[1],10)-1, 1);
+    return new Intl.DateTimeFormat(locale(), {month:"long", year:"numeric"}).format(d);
+  }
+  function dateLabel(dateISO){
+    var parts = String(dateISO).split("-");
+    var d = new Date(parseInt(parts[0],10), parseInt(parts[1],10)-1, parseInt(parts[2],10));
+    return new Intl.DateTimeFormat(locale(), {weekday:"long", day:"numeric", month:"long", year:"numeric"}).format(d);
+  }
+
+  function shiftMinutes(s){
+    if (!s || s.type === "rest" || !s.start || !s.end) return 0;
+    var sp = s.start.split(":"), ep = s.end.split(":");
+    var start = parseInt(sp[0],10)*60 + parseInt(sp[1],10);
+    var end = parseInt(ep[0],10)*60 + parseInt(ep[1],10);
+    if (end <= start) end += 1440; /* finishes after midnight */
+    var mins = end - start - (parseInt(s.breakMin,10) || 0);
+    return mins > 0 ? mins : 0;
+  }
+  function endsAfterMidnight(s){
+    if (!s.start || !s.end) return false;
+    return s.end <= s.start;
+  }
+
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+  function load(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (data && typeof data === "object"){
+        if (data.lang === "en" || data.lang === "it") state.lang = data.lang;
+        if (data.settings) state.settings = Object.assign(defaultSettings(), data.settings);
+        if (Array.isArray(data.shifts)) state.shifts = data.shifts.filter(validShift);
+      }
+    } catch(e){}
+  }
+  function validShift(s){
+    return s && typeof s === "object" && /^\d{4}-\d{2}-\d{2}$/.test(s.date||"");
+  }
+  function sanitizeShift(s){
+    return {
+      id: String(s.id || (Date.now() + "-" + Math.random().toString(36).slice(2,8))),
+      date: s.date,
+      type: s.type === "rest" ? "rest" : "work",
+      venue: String(s.venue || ""),
+      start: /^\d{2}:\d{2}$/.test(s.start||"") ? s.start : "",
+      end: /^\d{2}:\d{2}$/.test(s.end||"") ? s.end : "",
+      breakMin: Math.max(0, parseInt(s.breakMin,10) || 0),
+      tips: num(s.tips),
+      notes: String(s.notes || "")
+    };
+  }
+
+  function sortedShifts(){
+    return state.shifts.slice().sort(function(a,b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return String(b.id) < String(a.id) ? -1 : 1;
+    });
+  }
+  function monthKeys(){
+    var seen = {}, keys = [];
+    state.shifts.forEach(function(s){
+      var k = monthKey(s.date);
+      if (k && !seen[k]){ seen[k] = true; keys.push(k); }
+    });
+    return keys.sort();
+  }
+  function benefitsMonthly(){
+    var s = state.settings, total = 0;
+    if (s.foodIncluded !== "no") total += num(s.foodValue);
+    if (s.lodgingIncluded !== "no") total += num(s.lodgingValue);
+    return total;
+  }
+  function aggregate(shifts){
+    var agg = { minutes:0, tips:0, work:0, rest:0 };
+    shifts.forEach(function(s){
+      if (s.type === "rest"){ agg.rest++; }
+      else { agg.work++; agg.minutes += shiftMinutes(s); agg.tips += num(s.tips); }
+    });
+    return agg;
+  }
+  function seasonMonths(){
+    var seen = {}, n = 0;
+    state.shifts.forEach(function(s){
+      if (s.type !== "rest"){
+        var k = monthKey(s.date);
+        if (k && !seen[k]){ seen[k] = true; n++; }
+      }
+    });
+    return n;
+  }
+
+  /* ---------- Rendering ---------- */
+  function applyLanguage(){
+    document.documentElement.lang = state.lang;
+    document.title = t("title") + " — Digital Creator Lab";
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var key = el.getAttribute("data-i18n");
+      if (key === "food") el.textContent = t("foodQ");
+      else if (key === "lodging") el.textContent = t("lodgingQ");
+      else el.textContent = t(key);
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+      el.placeholder = t(el.getAttribute("data-i18n-ph"));
+    });
+    $("langSelect").value = state.lang;
+    $("guideList").innerHTML = t("guide").map(function(item){ return "<li>" + item + "</li>"; }).join("");
+    updateFormMode();
+    updateCalc();
+  }
+
+  function renderSettings(){
+    var s = state.settings;
+    $("seasonName").value = s.seasonName || "";
+    $("mainVenue").value = s.mainVenue || "";
+    $("monthlySalary").value = s.monthlySalary || "";
+    $("foodIncluded").value = s.foodIncluded || "yes";
+    $("foodValue").value = s.foodValue || "";
+    $("lodgingIncluded").value = s.lodgingIncluded || "yes";
+    $("lodgingValue").value = s.lodgingValue || "";
+  }
+
+  function badgeText(included, value){
+    if (included === "no") return t("notIncluded");
+    var label = included === "partial" ? t("partialShort") : t("included");
+    var v = num(value);
+    return v > 0 ? label + " · " + fmtMoney(v) + t("perMonth") : label;
+  }
+
+  function renderSummary(){
+    var agg = aggregate(state.shifts);
+    var months = seasonMonths();
+    var salary = num(state.settings.monthlySalary);
+    var benefits = benefitsMonthly();
+    var total = months * salary + agg.tips + months * benefits;
+
+    $("summaryHint").textContent = state.settings.seasonName
+      ? t("summarySeason").replace("{name}", state.settings.seasonName)
+      : (state.shifts.length ? "" : t("summaryEmpty"));
+    $("stHours").textContent = fmtHours(agg.minutes);
+    $("stTips").textContent = fmtMoney(agg.tips);
+    $("stAvgTips").textContent = fmtMoney(agg.work ? agg.tips / agg.work : 0);
+    $("stShifts").textContent = agg.work;
+    $("stRest").textContent = agg.rest;
+    $("stMonths").textContent = months;
+    $("stSalary").textContent = fmtMoney(salary);
+    $("stTipsHour").textContent = fmtMoney(agg.minutes ? agg.tips / (agg.minutes/60) : 0);
+    $("badgeFood").textContent = badgeText(state.settings.foodIncluded, state.settings.foodValue);
+    $("badgeLodging").textContent = badgeText(state.settings.lodgingIncluded, state.settings.lodgingValue);
+    $("seasonTotalVal").textContent = fmtMoney(total);
+    $("seasonFormula").textContent = t("formula")
+      .replace("{months}", months)
+      .replace("{salary}", fmtMoney(salary))
+      .replace("{tips}", fmtMoney(agg.tips))
+      .replace("{benefits}", fmtMoney(months * benefits));
+
+    renderChart();
+    renderMonthDetail();
+  }
+
+  function renderChart(){
+    var keys = monthKeys().slice(-8);
+    var box = $("chartBox");
+    if (keys.length < 2){ box.hidden = true; return; }
+    var perMonth = keys.map(function(k){
+      var tips = 0;
+      state.shifts.forEach(function(s){
+        if (s.type !== "rest" && monthKey(s.date) === k) tips += num(s.tips);
+      });
+      return { key:k, tips:tips };
+    });
+    var max = Math.max.apply(null, perMonth.map(function(p){ return p.tips; }).concat([1]));
+    $("bars").innerHTML = perMonth.map(function(p){
+      var h = Math.max(3, Math.round(p.tips / max * 78));
+      var short = new Intl.DateTimeFormat(locale(), {month:"short"})
+        .format(new Date(parseInt(p.key.slice(0,4),10), parseInt(p.key.slice(5,7),10)-1, 1));
+      return '<div class="barcol"><div class="barval num">' + esc(fmtMoney(p.tips)) + '</div>' +
+        '<div class="bar" style="height:' + h + 'px"></div>' +
+        '<div class="barlab">' + esc(short) + '</div></div>';
+    }).join("");
+    box.hidden = false;
+  }
+
+  function fillMonthSelect(select, includeAll){
+    var current = select.value;
+    var keys = monthKeys();
+    var html = "";
+    if (includeAll) html += '<option value="all">' + esc(t("allMonths")) + '</option>';
+    keys.slice().reverse().forEach(function(k){
+      html += '<option value="' + k + '">' + esc(monthLabel(k)) + '</option>';
+    });
+    if (!keys.length && !includeAll){
+      html = '<option value="">' + esc(monthLabel(monthKey(todayISO()))) + '</option>';
+    }
+    select.innerHTML = html;
+    if (current && select.querySelector('option[value="' + current + '"]')) select.value = current;
+    else if (!includeAll && keys.length) select.value = keys[keys.length-1];
+  }
+
+  function renderMonthDetail(){
+    var select = $("monthSelect");
+    fillMonthSelect(select, false);
+    var key = select.value || monthKey(todayISO());
+    var shifts = state.shifts.filter(function(s){ return monthKey(s.date) === key; });
+    var agg = aggregate(shifts);
+    var salary = agg.work ? num(state.settings.monthlySalary) : 0;
+    var benefits = agg.work ? benefitsMonthly() : 0;
+    var total = salary + benefits + agg.tips;
+    var rows = [
+      [t("mHours"), fmtHours(agg.minutes)],
+      [t("mTips"), fmtMoney(agg.tips)],
+      [t("mAvg"), fmtMoney(agg.work ? agg.tips / agg.work : 0)],
+      [t("mShifts"), String(agg.work)],
+      [t("mRest"), String(agg.rest)],
+      [t("mSalary"), fmtMoney(salary)],
+      [t("mBenefits"), fmtMoney(benefits)]
+    ];
+    $("monthRows").innerHTML = rows.map(function(r){
+      return '<div class="row"><span class="rk">' + esc(r[0]) + '</span><span class="rv num">' + esc(r[1]) + '</span></div>';
+    }).join("") +
+    '<div class="row total"><span class="rk">' + esc(t("mTotal")) + '</span><span class="rv num">' + esc(fmtMoney(total)) + '</span></div>';
+  }
+
+  function renderList(){
+    var filter = $("filterSelect");
+    fillMonthSelect(filter, true);
+    var key = filter.value || "all";
+    var shifts = sortedShifts().filter(function(s){
+      return key === "all" || monthKey(s.date) === key;
+    });
+    var box = $("shiftList");
+    if (!shifts.length){
+      box.innerHTML = '<div class="empty"><div class="big">' + esc(t("emptyTitle")) + '</div>' +
+        esc(state.shifts.length ? t("emptyMonth") : t("emptyText")) + '</div>';
+      return;
+    }
+    box.innerHTML = shifts.map(function(s){
+      var isRest = s.type === "rest";
+      var meta = [];
+      if (s.venue) meta.push(esc(s.venue));
+      if (!isRest){
+        meta.push(esc(s.start) + " – " + esc(s.end));
+        if (s.breakMin) meta.push(t("breakShort") + " " + s.breakMin + " " + t("minShort"));
+        meta.push(fmtHours(shiftMinutes(s)));
+      }
+      return '<article class="shift">' +
+        '<div class="top"><span class="date">' + esc(dateLabel(s.date)) +
+          '<span class="tag' + (isRest ? " rest" : "") + '">' + esc(isRest ? t("rest") : t("work")) + '</span></span>' +
+          (isRest ? "" : '<span class="tips num">' + esc(fmtMoney(num(s.tips))) + '</span>') +
+        '</div>' +
+        (meta.length ? '<div class="meta num">' + meta.join(" · ") + '</div>' : "") +
+        (s.notes ? '<div class="notes">' + esc(s.notes) + '</div>' : "") +
+        '<div class="actions">' +
+          '<button type="button" class="btn" data-edit="' + esc(s.id) + '">' + esc(t("edit")) + '</button>' +
+          '<button type="button" class="btn danger" data-del="' + esc(s.id) + '">' + esc(t("del")) + '</button>' +
+        '</div></article>';
+    }).join("");
+  }
+
+  function renderAll(){
+    renderSummary();
+    renderList();
+  }
+
+  /* ---------- Form ---------- */
+  function readForm(){
+    return {
+      date: $("fDate").value,
+      type: $("fType").value,
+      venue: $("fVenue").value.trim(),
+      start: $("fStart").value,
+      end: $("fEnd").value,
+      breakMin: Math.max(0, parseInt($("fBreak").value,10) || 0),
+      tips: num($("fTips").value),
+      notes: $("fNotes").value.trim()
+    };
+  }
+  function updateCalc(){
+    var f = readForm();
+    var isRest = f.type === "rest";
+    ["fStart","fEnd","fBreak","fTips"].forEach(function(id){ $(id).disabled = isRest; });
+    if (isRest){
+      $("calcHours").textContent = "0 " + t("hoursShort");
+      $("calcNote").textContent = t("restDayNote");
+      return;
+    }
+    var mins = shiftMinutes(f);
+    $("calcHours").textContent = fmtHours(mins);
+    $("calcNote").textContent = (f.start && f.end && endsAfterMidnight(f)) ? t("afterMidnight") : "";
+  }
+  function resetForm(){
+    editingId = null;
+    $("fDate").value = todayISO();
+    $("fType").value = "work";
+    $("fVenue").value = state.settings.mainVenue || "";
+    $("fStart").value = "17:00";
+    $("fEnd").value = "01:00";
+    $("fBreak").value = "30";
+    $("fTips").value = "";
+    $("fNotes").value = "";
+    $("formError").textContent = "";
+    updateFormMode();
+    updateCalc();
+  }
+  function updateFormMode(){
+    $("formTitle").textContent = editingId ? t("editTitle") : t("addTitle");
+    $("saveShiftBtn").textContent = editingId ? t("saveEdit") : t("saveShift");
+    $("cancelEditBtn").hidden = !editingId;
+  }
+  function saveShift(){
+    var f = readForm();
+    var err = "";
+    if (!f.date) err = t("errDate");
+    else if (f.type !== "rest" && (!f.start || !f.end)) err = t("errTimes");
+    else if (f.type !== "rest"){
+      var sp = f.start.split(":"), ep = f.end.split(":");
+      var dur = (parseInt(ep[0],10)*60 + parseInt(ep[1],10)) - (parseInt(sp[0],10)*60 + parseInt(sp[1],10));
+      if (dur <= 0) dur += 1440;
+      if (f.breakMin >= dur) err = t("errBreak");
+    }
+    if (err){ $("formError").textContent = err; return; }
+    $("formError").textContent = "";
+    if (f.type === "rest"){ f.tips = 0; }
+    if (editingId){
+      state.shifts = state.shifts.map(function(s){
+        return s.id === editingId ? sanitizeShift(Object.assign({}, f, {id: editingId})) : s;
+      });
+      toast(t("toastEdited"));
+    } else {
+      f.id = Date.now() + "-" + Math.random().toString(36).slice(2,8);
+      state.shifts.push(sanitizeShift(f));
+      toast(t("toastSaved"));
+    }
+    save();
+    resetForm();
+    renderAll();
+    document.getElementById("riepilogo").scrollIntoView({behavior:"smooth"});
+  }
+  function startEdit(id){
+    var s = state.shifts.find(function(x){ return x.id === id; });
+    if (!s) return;
+    editingId = id;
+    $("fDate").value = s.date;
+    $("fType").value = s.type;
+    $("fVenue").value = s.venue || "";
+    $("fStart").value = s.start || "17:00";
+    $("fEnd").value = s.end || "01:00";
+    $("fBreak").value = s.breakMin || 0;
+    $("fTips").value = s.tips || "";
+    $("fNotes").value = s.notes || "";
+    $("formError").textContent = "";
+    updateFormMode();
+    updateCalc();
+    document.getElementById("nuovo").scrollIntoView({behavior:"smooth"});
+  }
+
+  /* ---------- Toast & modal ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+  function askConfirm(title, text, action){
+    $("modalTitle").textContent = title;
+    $("modalText").textContent = text;
+    $("modalCancel").textContent = t("cancel");
+    $("modalConfirm").textContent = t("confirm");
+    confirmAction = action;
+    $("overlay").classList.add("open");
+  }
+  function closeModal(){
+    $("overlay").classList.remove("open");
+    confirmAction = null;
+    pendingImport = null;
+  }
+
+  /* ---------- Export / import / copy ---------- */
+  function download(filename, content, type){
+    var blob = new Blob([content], {type: type});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  }
+  function csvCell(v){
+    var s = String(v == null ? "" : v);
+    return /[";\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+  }
+  function exportCsv(){
+    var dec = state.lang === "it" ? "," : ".";
+    var lines = [t("csvHeaders").map(csvCell).join(";")];
+    state.shifts.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; }).forEach(function(s){
+      var hours = (shiftMinutes(s)/60).toFixed(2).replace(".", dec);
+      var tips = num(s.tips).toFixed(2).replace(".", dec);
+      lines.push([
+        s.date, s.type === "rest" ? t("csvRest") : t("csvWork"), s.venue || "",
+        s.type === "rest" ? "" : s.start, s.type === "rest" ? "" : s.end,
+        s.type === "rest" ? 0 : s.breakMin, hours, tips, s.notes || ""
+      ].map(csvCell).join(";"));
+    });
+    download("turni-e-mance-" + todayISO() + ".csv", "\ufeff" + lines.join("\r\n"), "text/csv;charset=utf-8");
+    toast(t("toastCsv"));
+  }
+  function exportJson(){
+    var payload = {
+      app: "turni-e-mance-stagionali", version: 1,
+      exportedAt: new Date().toISOString(),
+      lang: state.lang, settings: state.settings, shifts: state.shifts
+    };
+    download("turni-e-mance-backup-" + todayISO() + ".json",
+      JSON.stringify(payload, null, 2), "application/json");
+    toast(t("toastJson"));
+  }
+  function handleImportFile(file){
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var data = JSON.parse(String(reader.result));
+        if (!data || !Array.isArray(data.shifts)) throw new Error("bad");
+        pendingImport = data;
+        askConfirm(t("importTitle"), t("importText"), function(){
+          if (data.lang === "en" || data.lang === "it") state.lang = data.lang;
+          state.settings = Object.assign(defaultSettings(), data.settings || {});
+          state.shifts = data.shifts.filter(validShift).map(sanitizeShift);
+          save();
+          renderSettings();
+          applyLanguage();
+          resetForm();
+          renderAll();
+          toast(t("toastImported"));
+        });
+      } catch(e){
+        toast(t("toastImportErr"));
+      }
+    };
+    reader.readAsText(file);
+  }
+  function summaryText(){
+    var agg = aggregate(state.shifts);
+    var months = seasonMonths();
+    var salary = num(state.settings.monthlySalary);
+    var benefits = benefitsMonthly();
+    var total = months * salary + agg.tips + months * benefits;
+    var lines = [t("copyTitle")];
+    if (state.settings.seasonName) lines.push(t("summarySeason").replace("{name}", state.settings.seasonName));
+    lines.push(t("stHours") + ": " + fmtHours(agg.minutes));
+    lines.push(t("stShifts") + ": " + agg.work + " · " + t("stRest") + ": " + agg.rest);
+    lines.push(t("stTips") + ": " + fmtMoney(agg.tips) +
+      " (" + t("stAvgTips") + ": " + fmtMoney(agg.work ? agg.tips/agg.work : 0) + ")");
+    lines.push(t("stSalary") + ": " + fmtMoney(salary) + " × " + months + " " + t("stMonths").toLowerCase());
+    lines.push(t("food") + ": " + badgeText(state.settings.foodIncluded, state.settings.foodValue));
+    lines.push(t("lodging") + ": " + badgeText(state.settings.lodgingIncluded, state.settings.lodgingValue));
+    lines.push(t("seasonTotal") + ": " + fmtMoney(total));
+    return lines.join("\n");
+  }
+  function copySummary(){
+    var text = summaryText();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+      toast(ok ? t("toastCopied") : t("toastCopyErr"));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(t("toastCopied")); }, fallback);
+    } else fallback();
+  }
+
+  /* ---------- Events ---------- */
+  function bindSettings(){
+    var map = [
+      ["seasonName","seasonName",false], ["mainVenue","mainVenue",false],
+      ["monthlySalary","monthlySalary",true], ["foodIncluded","foodIncluded",false],
+      ["foodValue","foodValue",true], ["lodgingIncluded","lodgingIncluded",false],
+      ["lodgingValue","lodgingValue",true]
+    ];
+    map.forEach(function(m){
+      $(m[0]).addEventListener("input", function(){
+        state.settings[m[1]] = m[2] ? num(this.value) : this.value;
+        save();
+        renderSummary();
+        if (m[1] === "mainVenue" && !editingId && !$("fVenue").value) $("fVenue").value = this.value;
+      });
+      $(m[0]).addEventListener("change", function(){
+        state.settings[m[1]] = m[2] ? num(this.value) : this.value;
+        save();
+        renderSummary();
+      });
+    });
+  }
+
+  function init(){
+    load();
+    renderSettings();
+    applyLanguage();
+    resetForm();
+    renderAll();
+    bindSettings();
+
+    $("langSelect").addEventListener("change", function(){
+      state.lang = this.value === "en" ? "en" : "it";
+      save();
+      applyLanguage();
+      renderAll();
+    });
+
+    ["fDate","fType","fStart","fEnd","fBreak","fTips"].forEach(function(id){
+      $(id).addEventListener("input", updateCalc);
+      $(id).addEventListener("change", updateCalc);
+    });
+    document.querySelectorAll("[data-preset]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var p = btn.getAttribute("data-preset").split("|");
+        $("fType").value = "work";
+        $("fStart").value = p[0];
+        $("fEnd").value = p[1];
+        $("fBreak").value = p[2];
+        updateCalc();
+      });
+    });
+
+    $("saveShiftBtn").addEventListener("click", saveShift);
+    $("cancelEditBtn").addEventListener("click", resetForm);
+    $("monthSelect").addEventListener("change", renderMonthDetail);
+    $("filterSelect").addEventListener("change", renderList);
+
+    $("shiftList").addEventListener("click", function(e){
+      var editBtn = e.target.closest("[data-edit]");
+      var delBtn = e.target.closest("[data-del]");
+      if (editBtn) startEdit(editBtn.getAttribute("data-edit"));
+      if (delBtn){
+        var id = delBtn.getAttribute("data-del");
+        askConfirm(t("deleteTitle"), t("deleteText"), function(){
+          state.shifts = state.shifts.filter(function(s){ return s.id !== id; });
+          if (editingId === id) resetForm();
+          save();
+          renderAll();
+          toast(t("toastDeleted"));
+        });
+      }
+    });
+
+    $("copySummaryBtn").addEventListener("click", copySummary);
+    $("exportCsvBtn").addEventListener("click", exportCsv);
+    $("exportJsonBtn").addEventListener("click", exportJson);
+    $("importJsonBtn").addEventListener("click", function(){ $("importFile").click(); });
+    $("importFile").addEventListener("change", function(){
+      handleImportFile(this.files && this.files[0]);
+      this.value = "";
+    });
+
+    $("homeBtn").addEventListener("click", function(){
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+    $("resetBtn").addEventListener("click", function(){
+      askConfirm(t("resetTitle"), t("resetText"), function(){
+        var lang = state.lang;
+        state = { lang: lang, settings: defaultSettings(), shifts: [] };
+        save();
+        renderSettings();
+        applyLanguage();
+        resetForm();
+        renderAll();
+        window.scrollTo({top:0, behavior:"smooth"});
+        toast(t("toastReset"));
+      });
+    });
+
+    $("modalCancel").addEventListener("click", closeModal);
+    $("modalConfirm").addEventListener("click", function(){
+      var action = confirmAction;
+      closeModal();
+      if (action) action();
+    });
+    $("overlay").addEventListener("click", function(e){
+      if (e.target === this) closeModal();
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
